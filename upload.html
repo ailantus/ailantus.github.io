@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NerdMiner-C3 - Upload Firmware</title>
+</head>
+<body>
+  <h1>Upload Firmware</h1>
+  <p>Choose a <code>.bin</code> or <code>.apk</code> file to view/download it.</p>
+  <form id="uploadForm">
+    <label>File:
+      <input type="file" name="file" accept=".bin,.apk" required>
+    </label><br><br>
+    <button type="submit">Upload</button>
+  </form>
+  <div id="history"></div>
+
+  <script>
+    document.getElementById('uploadForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = document.querySelector('#uploadForm input[type="file"]');
+      var file = input.files[0];
+      if (!file) {
+        alert('Please select a file.');
+        return;
+      }
+      var url = URL.createObjectURL(file);
+      var historyEl = document.getElementById('history');
+      historyEl.innerHTML = '';
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = file.name;
+      link.textContent = 'Download ' + file.name;
+      historyEl.appendChild(link);
+    });
+  </script>
+
+  <p><a href="index.html">Back</a></p>
+</body>
+</html>

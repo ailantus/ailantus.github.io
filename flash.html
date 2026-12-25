@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ESP32‑C3 Super Mini Flash (USB)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>ESP32‑C3 Super Mini Flash (USB)</h1>
+    <p>Firmware cihaza USB üzerinden yazılım yüklemek için adım adım rehber.</p>
+
+    <ol>
+      <li><strong>Gerekli dosyalar</strong>
+        <ul>
+          <li><a href="firmware/esp32c3/nerdminer-c3-firmware-v1.0.0.bin" download class="btn--download">nerdminer‑c3‑firmware‑v1.0.0.bin</a> – 0x10000 adresine yazılır</li>
+          <li><a href="firmware/esp32c3/bootloader.bin" download class="btn--download">bootloader.bin</a> – 0x0 adresine (yoksa)</li>
+          <li><a href="firmware/esp32c3/partitions.bin" download class="btn--download">partitions.bin</a> – 0x8000 adresine (yoksa)</li>
+        </ul>
+      </li>
+
+      <li><strong>USB bağlantısı</strong>
+        <ul>
+          <li>Board’a USB kablo bağlayın.</li>
+          <li>Linux’da <code>/dev/ttyACM0</code> (veya <code>/dev/ttyACM1</code>) gibi bir seri port bulun.</li>
+        </ul>
+      </li>
+
+      <li><strong>Flash komutu</strong>
+        <pre>
+esptool.py --chip esp32c3 --port /dev/ttyACM0 \\
+  --before no_reset --after no_reset \\
+  write_flash 0x10000 nerdminer-c3-firmware-v1.0.0.bin
+        </pre>
+        <p>Bu komut firmware dosyasını 0x10000 adresine yazar.</p>
+      </li>
+
+      <li><strong>Yüklemeyi doğrulayın</strong>
+        <ul>
+          <li>Yükleme tamamlandıktan sonra board otomatik yeniden başlar.</li>
+          <li>Seri portta <code>NerdMiner-C3 BTC Lottery v1.0.0</code> mesajı görünür.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <hr>
+    <p><a href="index.html">Ana sayfaya dön</a></p>
+  </div>
+</body>
+</html>

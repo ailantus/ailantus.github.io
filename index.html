@@ -2,14 +2,107 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>NerdMiner-C3 BTC Lottery Miner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NerdMiner‑C3 – ESP32‑C3 Super Mini Firmware &amp; App</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://esphome.github.io/esp-web-tools/loader.js"></script>
 </head>
 <body>
-  <h1>NerdMiner-C3 BTC Lottery Miner</h1>
-  <p>Public firmware and Android companion app for the ESP32-C3 Super Mini.</p>
-  <p>Repository: <a href="https://github.com/ailantus/nerdminer-c3">ailantus/nerdminer-c3</a></p>
-  <p>Release v1.0.0: <a href="https://github.com/ailantus/nerdminer-c3/releases/tag/v1.0.0">v1.0.0</a></p>
-  <p>Firmware: <a href="https://raw.githubusercontent.com/ailantus/nerdminer-c3/v1.0.0/nerdminer-c3-firmware-v1.0.0.bin" target="_blank">download</a></p>
-  <p>App: <a href="https://raw.githubusercontent.com/ailantus/nerdminer-c3/v1.0.0/nerdminer-app-v1.0.apk" target="_blank">download</a></p>
+  <header class="hero">
+    <div class="container">
+      <h1>NerdMiner‑C3</h1>
+      <p class="subtitle">BTC Lottery miner firmware for ESP32‑C3 Super Mini</p>
+      <div class="hero-actions">
+        <a href="#flash" class="btn btn--primary">Flash via USB (browser)</a>
+        <a href="#downloads" class="btn btn--outline">Manual downloads</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="flash" class="card">
+      <h2>Flash firmware from your browser</h2>
+      <p>Connect your ESP32‑C3 Super Mini via USB. Click <strong>Connect</strong>, select the serial port, then press <strong>Flash</strong>. The bootloader, partition table and app are written automatically.</p>
+      <esp-web-tools
+        manifest="https://ailantus.github.io/manifest.json"
+        server="https://esphome.github.io/esp-web-tools"
+        class="esp-web-tools--large"
+        @flash="() => alert('✅ Flash completed! The device will reset and start mining.')"
+        @error="() => alert('❌ Flash failed – check the browser console for details.')"
+      ></esp-web-tools>
+    </section>
+
+    <section id="downloads" class="card">
+      <h2>Downloads</h2>
+      <div class="download-grid">
+        <div class="download-card">
+          <h3>Firmware (ESP32‑C3)</h3>
+          <p>One‑click flash file for ESP32‑C3 Super Mini. Includes bootloader, partitions and app.</p>
+          <a href="firmware/esp32c3/nerdminer-c3-firmware-v1.0.0.bin" download class="btn btn--download">
+            ⬇️ Download nerdminer‑c3‑firmware‑v1.0.0.bin
+          </a>
+          <p class="meta">Size: 1 MB • Offset: 0x10000</p>
+        </div>
+
+        <div class="download-card">
+          <h3>Android companion app</h3>
+          <p>APK for Android phones – pair with your miner over BLE or USB‑debug.</p>
+          <a href="downloads/nerdminer-app-v1.0.apk" download class="btn btn--download">
+            ⬇️ Download nerdminer‑app‑v1.0.apk
+          </a>
+          <p class="meta">Size: ~9.6 MB • Android 7+</p>
+        </div>
+
+        <div class="download-card">
+          <h3>Firmware parts (manual esptool)</h3>
+          <p>Use these if you prefer esptool.py or PlatformIO and want to flash each part separately.</p>
+          <ul class="parts-list">
+            <li><a href="firmware/esp32c3/bootloader.bin" download>bootloader.bin (0x0)</a></li>
+            <li><a href="firmware/esp32c3/partitions.bin" download>partitions.bin (0x8000)</a></li>
+            <li><a href="firmware/esp32c3/app.bin" download>app.bin (0x10000)</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="howto">
+      <h2>How to flash</h2>
+      <ol class="steps">
+        <li>Plug the ESP32‑C3 Super Mini into a USB port (Linux / macOS / Windows).</li>
+        <li>Open this page in Chrome, Edge or another browser that supports the Web Serial API.</li>
+        <li>Click <strong>Flash via USB</strong> above → <strong>Connect</strong> → choose your port.</li>
+        <li>Press <strong>Flash</strong> and wait for “Leaving… Hard resetting via RTS pin…”.</li>
+        <li>Open a serial monitor at 115200 baud to verify the banner: <code>NerdMiner‑C3 BTC Lottery v1.0.0</code>.</li>
+      </ol>
+    </section>
+
+    <section class="card faq">
+      <h2>FAQ</h2>
+      <dl>
+        <dt>Does clicking “Download” start the file?</dt>
+        <dd>Yes – the links below point to files hosted on this same GitHub Pages site, so browsers treat them as downloads.</dd>
+        <dt>What pool and wallet are pre‑configured?</dt>
+        <dd>Pool: <code>54.215.229.72:3333</code>. Wallet: <code>bc1qqzv96u7mlps8ys6ungluvxwljgxl589yy420wk</code>. You can change them over the serial console or BLE after flashing.</dd>
+        <dt>Does this work on Windows?</dt>
+        <dd>Yes. You may need to grant the browser permission to access the serial port.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 NerdMiner‑C3 – <a href="https://github.com/ailantus/nerdminer-c3" target="_blank" rel="noopener">GitHub repo</a> · <a href="https://github.com/ailantus/nerdminer-c3/releases/tag/v1.0.0" target="_blank" rel="noopener">Release v1.0.0</a></p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // expose the ESP‑Web‑Tools component after the page loads
+      const tools = document.querySelector('esp-web-tools');
+      if (tools) {
+        // optional: store last selected port in localStorage
+      }
+    });
+  </script>
 </body>
 </html>

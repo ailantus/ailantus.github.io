@@ -158,6 +158,10 @@ class WsHandler(socketserver.BaseRequestHandler):
                 pass
             return
 
+        # Onemli: create_connection'in 8 sn'lik zaman asimi soket uzerinde kalir;
+        # havuzun isler arasinda sessiz kaldigi anlarda okumayi kesmemesi icin kaldirilir.
+        pool.settimeout(None)
+
         stop_evt = threading.Event()
 
         def pool_to_ws():
@@ -166,15 +170,28 @@ class WsHandler(socketserver.BaseRequestHandler):
                 while not stop_evt.is_set():
                     chunk = pool.recv(4096)
                     if not chunk:
+                        log("Havuz baglantiyi kapatti (%s:%s)" % (host, port))
                         break
                     buf += chunk
                     while b"\n" in buf:
                         line, buf = buf.split(b"\n", 1)
                         if line.strip():
                             ws_text(line.decode("utf-8", "replace") + "\n")
-            except OSError:
-                pass
+            except OSError as e:
+                if not stop_evt.is_set():
+                    log("Havuz okuma hatasi: %s" % e)
             finally:
+                if not stop_evt.is_set():
+                    # Havuz tarafi bitti: tarayiciya kapanis cercevesi gonder,
+                    # ana dongunun bloklu okumasini uyandir.
+                    try:
+                        ws_send(0x8, b"")
+                    except OSError:
+                        pass
+                    try:
+                        sock.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
                 stop_evt.set()
 
         t = threading.Thread(target=pool_to_ws, daemon=True)
@@ -200,6 +217,7 @@ class WsHandler(socketserver.BaseRequestHandler):
                     payload = bytes(payload[i] ^ mask[i % 4] for i in range(len(payload)))
 
                 if opcode == 0x8:  # close
+                    log("Tarayici WebSocket baglantisini kapatti")
                     break
                 elif opcode == 0x9:  # ping
                     ws_send(0xA, payload)
@@ -228,10 +246,15 @@ class WsHandler(socketserver.BaseRequestHandler):
                         log("-> %s" % data_eff.decode("utf-8", "replace").strip()[:300])
                     except Exception:
                         pass
-        except (OSError, ConnectionError):
-            pass
+        except (OSError, ConnectionError) as e:
+            if not stop_evt.is_set():
+                log("Kopru hatasi: %s" % e)
         finally:
             stop_evt.set()
+            try:
+                pool.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
             try:
                 pool.close()
             except OSError:

@@ -30,7 +30,8 @@
         <strong>Tarayıcı Web Serial'ı desteklemiyor.</strong>
         Windows'ta <a href="https://www.google.com/chrome/" target="_blank" rel="noopener">Google Chrome</a> veya
         <a href="https://www.microsoft.com/edge" target="_blank" rel="noopener">Microsoft Edge</a> kullanın
-        (Firefox ve Safari Web Serial'ı desteklemez). Sayfa <code>https://</code> üzerinden açılmalıdır.
+        (Chrome/Edge 89 ve üzeri gerekir; Firefox ve Safari Web Serial'ı desteklemez).
+        <strong>Windows 7</strong> kullanıyorsanız <a href="#win7">Windows 7 bölümüne</a> bakın.
       </div>
       <div id="insecureWarning" class="notice notice--warn" hidden>
         <strong>Güvenli bağlantı gerekli:</strong> USB yükleme için sayfa HTTPS ile açılmalıdır.
@@ -74,6 +75,65 @@
       </ul>
     </section>
 
+    <section class="card" id="win7">
+      <h2>Windows 7 / 8 / eski 32‑bit bilgisayarlar</h2>
+      <p><strong>Neden çalışmaz?</strong> Tarayıcıdan USB yükleme <strong>Web Serial API</strong>'ye dayanır.
+        Bu API yalnızca Chromium tabanlı tarayıcıların 89+ sürümlerinde vardır. Google, Windows 7 desteğini
+        bitirdiği için Windows 7'de kullanılabilecek en yüksek sürümler <strong>Chrome 109</strong> ve
+        <strong>Edge 109</strong>'dur. Daha eski bir tarayıcı (Internet Explorer, Firefox, eski Chrome)
+        kullanıyorsanız <strong>Connect</strong> düğmesi görünmez veya port listesi açılmaz.</p>
+
+      <h3>Yöntem 1 – Hazır ZIP paketi (önerilen, Windows 7 uyumlu)</h3>
+      <p>Tüm firmware dosyaları + otomatik kurulum scripti:</p>
+      <p>
+        <a href="downloads/nerdminer-c3-flash-files-v1.0.0.zip" download class="btn btn--download">
+          ⬇️ nerdminer‑c3‑flash‑files‑v1.0.0.zip
+        </a>
+      </p>
+      <ol class="steps">
+        <li>ZIP'i indirip bir klasöre çıkarın.</li>
+        <li><strong>Python 3.8.10 (32‑bit)</strong> kurun (Windows 7'de çalışan son Python sürümü):
+          <a href="https://www.python.org/downloads/release/python-3810/" target="_blank" rel="noopener">python.org/downloads/release/python-3810</a>
+          → “Windows installer (32‑bit)”. Kurulumda <strong>Add Python 3.8 to PATH</strong> seçeneğini işaretleyin.</li>
+        <li>Kartı USB ile takın; <strong>Aygıt Yöneticisi → Bağlantı noktaları (COM &amp; LPT)</strong> altında
+          COM portunu not edin (örn. <code>COM3</code>).</li>
+        <li><code>flash_windows.bat</code> dosyasına çift tıklayın, COM portunu yazın.
+          Script gerekirse <code>esptool</code> kurar ve firmware'i yazar.</li>
+      </ol>
+
+      <h3>Yöntem 2 – Manuel esptool komutu</h3>
+      <pre>
+py -m pip install "esptool>=4.5,<5"
+py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode dio --flash_size 4MB ^
+  0x0 bootloader.bin ^
+  0x8000 partitions.bin ^
+  0xe000 otadata.bin ^
+  0x10000 app.bin
+      </pre>
+
+      <h3>Yöntem 3 – Espressif Flash Download Tool (Python gerekmez)</h3>
+      <p><a href="https://www.espressif.com/en/support/download/other-tools" target="_blank" rel="noopener">espressif.com/en/support/download/other-tools</a>
+        → “Flash Download Tool”. ChipType: <strong>ESP32‑C3</strong>, LoadMode: <strong>UART</strong>, ardından
+        dosyaları ve adresleri ekleyin:</p>
+      <ul class="steps">
+        <li><code>bootloader.bin</code> → <code>0x0</code></li>
+        <li><code>partitions.bin</code> → <code>0x8000</code></li>
+        <li><code>otadata.bin</code> → <code>0xe000</code></li>
+        <li><code>app.bin</code> → <code>0x10000</code></li>
+      </ul>
+
+      <h3>Windows 7 sürücüleri</h3>
+      <ul class="steps">
+        <li><strong>CP210x</strong> USB‑UART:
+          <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">Silicon Labs CP210x VCP sürücüleri</a></li>
+        <li><strong>CH340/CH341</strong> USB‑UART:
+          <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">WCH CH341SER sürücüsü</a></li>
+        <li><strong>ESP32‑C3 yerleşik USB (USB Serial/JTAG):</strong> Windows 10/11'de sürücü gerekmez.
+          Windows 7'de bu port bazen COM portu olarak görünmez; bu durumda kartı CP210x/CH340 çipli bir
+          USB‑UART adaptörü ya da UART pinleri üzerinden bağlayın.</li>
+      </ul>
+    </section>
+
     <section id="downloads" class="card">
       <h2>Downloads</h2>
       <div class="download-grid">
@@ -104,6 +164,9 @@
             <li><a href="firmware/esp32c3/otadata.bin" download>otadata.bin (0xe000)</a></li>
             <li><a href="firmware/esp32c3/app.bin" download>app.bin (0x10000)</a></li>
           </ul>
+          <p><a href="downloads/nerdminer-c3-flash-files-v1.0.0.zip" download class="btn btn--download">
+            ⬇️ Tüm dosyalar + flash_windows.bat (ZIP)
+          </a></p>
         </div>
       </div>
     </section>
@@ -155,7 +218,7 @@
         var isWin = /Windows/i.test(ua);
         note.textContent = (hasSerial && secure)
           ? ("Web Serial destekleniyor" + (isWin ? " (Windows algılandı)" : "") + " – Connect düğmesi hazır.")
-          : "Web Serial bu tarayıcıda kullanılamıyor. Chrome / Edge (HTTPS) kullanın.";
+          : "Web Serial bu tarayıcıda kullanılamıyor. Chrome / Edge 89+ (HTTPS) gerekir. Windows 7/8 kullanıyorsanız yukarıdaki manuel yöntemleri kullanın.";
       }
     })();
   </script>

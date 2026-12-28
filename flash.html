@@ -56,6 +56,20 @@ py -m esptool --chip esp32c3 --port COM3 write_flash ^
         <p><code>COM3</code> yerine Aygıt Yöneticisi'ndeki gerçek portu yazın.</p>
       </li>
 
+      <li><strong>Windows 7 / 8 / 32‑bit bilgisayarlar</strong>
+        <p>Tarayıcıdan USB yükleme (Web Serial) Chrome/Edge 89+ ister; Windows 7'de en yüksek sürüm
+          Chrome 109 / Edge 109'dur. Connect düğmesi görünmüyorsa manuel yöntem:</p>
+        <ul>
+          <li>Hazır ZIP paketi:
+            <a href="downloads/nerdminer-c3-flash-files-v1.0.0.zip" download>nerdminer-c3-flash-files-v1.0.0.zip</a>
+            (bootloader + partitions + otadata + app + <code>flash_windows.bat</code>)</li>
+          <li>Python 3.8.10 (32‑bit) – Windows 7'de çalışan son sürüm:
+            <a href="https://www.python.org/downloads/release/python-3810/" target="_blank" rel="noopener">python.org</a></li>
+          <li>ZIP'i çıkarın, <code>flash_windows.bat</code>'a çift tıklayın, COM portunu girin.</li>
+          <li>Ayrıntılar: <a href="index.html#win7">ana sayfadaki Windows 7 bölümü</a></li>
+        </ul>
+      </li>
+
       <li><strong>Yüklemeyi doğrulayın</strong>
         <ul>
           <li>Yükleme tamamlandıktan sonra board otomatik yeniden başlar.</li>

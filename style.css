@@ -424,3 +424,14 @@ body.miner footer {
 .parts-list a {
   color: #1a1a1a;
 }
+
+.notice--info {
+  background: #14251d;
+  border: 1px solid #4cc38a;
+  color: #c9f2df;
+}
+
+.notice--info a {
+  color: #4cc38a;
+  font-weight: 700;
+}

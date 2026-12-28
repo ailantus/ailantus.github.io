@@ -14,7 +14,7 @@
       <h1>Web Madenciliği</h1>
       <p class="subtitle">Tarayıcıda SHA-256 madenciliği · Stratum TCP (WebSocket köprüsü ile)</p>
       <div class="hero-actions">
-        <a href="index.html" class="btn btn--ghost">← Ana sayfa</a>
+        <a href="https://ailantus.github.io/" class="btn btn--ghost">← Ana sayfa</a>
       </div>
     </div>
   </header>
@@ -35,10 +35,19 @@
       <pre>py tools\stratum_bridge.py</pre>
       <p class="meta">Köprü betiği: <a href="tools/stratum_bridge.py" download>tools/stratum_bridge.py</a> ·
         Varsayılan dinleme: <code>ws://localhost:8768</code> → <code>54.215.229.72:3333</code></p>
+
+      <div class="notice notice--info">
+        <strong>Kolay yol (Windows / Linux / macOS):</strong> Köprüyü ve yerel sunucuyu tek seferde başlatıp sayfayı
+        <code>http://localhost:8000/mine.html</code> adresinden açan paket:
+        <a href="downloads/nerdminer-webminer-v1.0.0.zip" download>nerdminer-webminer-v1.0.0.zip</a>
+        (ZIP içinde <code>start_webminer.bat</code> / <code>start_webminer.sh</code> vardır.)
+        Windows'ta ilk kez: Python 3 (Windows 7 için 3.8.10 32‑bit) kurulu olmalıdır.
+      </div>
+
       <p class="meta"><strong>Chrome notu:</strong> Sayfa HTTPS üzerinden açıldığında Chrome, <code>localhost</code> köprüsüne
-        bağlanırken <strong>“Yerel ağ erişimi / Local network access”</strong> izni isteyebilir → <strong>İzin ver (Allow)</strong>.
-        İzin penceresi çıkmazsa adres çubuğundaki izin simgesinden açabilirsiniz. Alternatif olarak sayfayı yerel sunucudan açın:
-        <code>python3 -m http.server 8000 --directory public</code> → <code>http://localhost:8000/mine.html</code></p>
+        bağlanırken <strong>“Yerel ağ erişimi / Local network access”</strong> izni sorabilir → <strong>İzin ver (Allow)</strong>.
+        İzin penceresi çıkmazsa veya engellenirse, yukarıdaki ZIP paketini kullanıp sayfayı
+        <code>http://localhost:8000/mine.html</code> üzerinden açın (izin gerekmez).</p>
     </section>
 
     <div id="bridgeWarning" class="notice notice--warn" hidden>
@@ -47,6 +56,8 @@
         <li>Köprü çalışıyor mu? <code>python3 tools/stratum_bridge.py</code> (Windows: <code>py tools\stratum_bridge.py</code>)</li>
         <li>Chrome'da adres çubuğundaki izin simgesi → <strong>Yerel ağ erişimi / Local network access</strong> → <strong>İzin ver</strong>.</li>
         <li>Köprü adresi doğru mu? (Ayarlar → Köprü adresi, varsayılan <code>ws://localhost:8768</code>)</li>
+        <li>Hâlâ olmuyorsa kolay paketi indirip <code>start_webminer.bat</code> (veya <code>start_webminer.sh</code>) çalıştırın:
+          <a href="downloads/nerdminer-webminer-v1.0.0.zip" download>nerdminer-webminer-v1.0.0.zip</a></li>
       </ol>
     </div>
 

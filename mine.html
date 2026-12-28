@@ -35,7 +35,20 @@
       <pre>py tools\stratum_bridge.py</pre>
       <p class="meta">Köprü betiği: <a href="tools/stratum_bridge.py" download>tools/stratum_bridge.py</a> ·
         Varsayılan dinleme: <code>ws://localhost:8768</code> → <code>54.215.229.72:3333</code></p>
+      <p class="meta"><strong>Chrome notu:</strong> Sayfa HTTPS üzerinden açıldığında Chrome, <code>localhost</code> köprüsüne
+        bağlanırken <strong>“Yerel ağ erişimi / Local network access”</strong> izni isteyebilir → <strong>İzin ver (Allow)</strong>.
+        İzin penceresi çıkmazsa adres çubuğundaki izin simgesinden açabilirsiniz. Alternatif olarak sayfayı yerel sunucudan açın:
+        <code>python3 -m http.server 8000 --directory public</code> → <code>http://localhost:8000/mine.html</code></p>
     </section>
+
+    <div id="bridgeWarning" class="notice notice--warn" hidden>
+      <strong>Köprüye bağlanılamadı.</strong> Kontrol listesi:
+      <ol>
+        <li>Köprü çalışıyor mu? <code>python3 tools/stratum_bridge.py</code> (Windows: <code>py tools\stratum_bridge.py</code>)</li>
+        <li>Chrome'da adres çubuğundaki izin simgesi → <strong>Yerel ağ erişimi / Local network access</strong> → <strong>İzin ver</strong>.</li>
+        <li>Köprü adresi doğru mu? (Ayarlar → Köprü adresi, varsayılan <code>ws://localhost:8768</code>)</li>
+      </ol>
+    </div>
 
     <section class="card status-card">
       <div class="status-row">
@@ -426,9 +439,12 @@
       }
       ws = sock;
       rxBuf = "";
+      let opened = false;
 
       sock.onopen = function () {
         if (ws !== sock) return;
+        opened = true;
+        $("bridgeWarning").hidden = true;
         stateText = "TCP BAĞLI";
         log("[havuz] köprüye bağlanıldı");
         subId = nextId++;
@@ -450,12 +466,14 @@
 
       sock.onerror = function () {
         if (ws !== sock) return;
+        if (!opened) $("bridgeWarning").hidden = false;
         log("[havuz] WebSocket hatası – köprü çalışıyor mu? (python3 tools/stratum_bridge.py)");
       };
 
       sock.onclose = function () {
         if (ws !== sock) return;
         ws = null;
+        if (!opened) $("bridgeWarning").hidden = false;
         if (!running) return;
         stateText = "BAĞLANIYOR";
         currentJob = null;
@@ -620,6 +638,7 @@
       if (running) return;
       const s = readSettings();
       saveSettings();
+      $("bridgeWarning").hidden = true;
       running = true;
       startedAt = Date.now();
       stateText = "BAĞLANIYOR";

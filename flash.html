@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ESP32‑C3 Super Mini Flash (USB)</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,38 +15,58 @@
     <ol>
       <li><strong>Gerekli dosyalar</strong>
         <ul>
-          <li><a href="firmware/esp32c3/nerdminer-c3-firmware-v1.0.0.bin" download class="btn--download">nerdminer‑c3‑firmware‑v1.0.0.bin</a> – 0x10000 adresine yazılır</li>
-          <li><a href="firmware/esp32c3/bootloader.bin" download class="btn--download">bootloader.bin</a> – 0x0 adresine (yoksa)</li>
-          <li><a href="firmware/esp32c3/partitions.bin" download class="btn--download">partitions.bin</a> – 0x8000 adresine (yoksa)</li>
+          <li><a href="firmware/esp32c3/nerdminer-c3-firmware-v1.0.0.bin" download>nerdminer‑c3‑firmware‑v1.0.0.bin</a> – 0x10000 adresine yazılır</li>
+          <li><a href="firmware/esp32c3/bootloader.bin" download>bootloader.bin</a> – 0x0 adresine (yoksa)</li>
+          <li><a href="firmware/esp32c3/partitions.bin" download>partitions.bin</a> – 0x8000 adresine (yoksa)</li>
+          <li><a href="firmware/esp32c3/otadata.bin" download>otadata.bin</a> – 0xe000 adresine (app0'dan başlamak için)</li>
         </ul>
       </li>
 
       <li><strong>USB bağlantısı</strong>
         <ul>
-          <li>Board’a USB kablo bağlayın.</li>
-          <li>Linux’da <code>/dev/ttyACM0</code> (veya <code>/dev/ttyACM1</code>) gibi bir seri port bulun.</li>
+          <li>Board'a veri kablosu ile USB bağlayın.</li>
+          <li>Linux: <code>/dev/ttyACM0</code> (veya <code>/dev/ttyACM1</code>) — <code>ls /dev/ttyACM*</code></li>
+          <li>Windows: <strong>Aygıt Yöneticisi → Bağlantı noktaları (COM &amp; LPT)</strong> → örn. <code>COM3</code></li>
         </ul>
       </li>
 
-      <li><strong>Flash komutu</strong>
+      <li><strong>Tarayıcıdan yükleme (önerilen)</strong>
+        <p><a href="index.html#flash">Ana sayfadaki "Flash via USB"</a> bölümünü Chrome veya Edge ile açın;
+          <strong>Connect</strong> → portu seçin → <strong>Install</strong>. Windows'ta ek sürücü gerekmez
+          (yerleşik USB Serial/JTAG).</p>
+      </li>
+
+      <li><strong>Manuel flash – Linux / macOS</strong>
         <pre>
 esptool.py --chip esp32c3 --port /dev/ttyACM0 \\
   --before no_reset --after no_reset \\
   write_flash 0x10000 nerdminer-c3-firmware-v1.0.0.bin
         </pre>
-        <p>Bu komut firmware dosyasını 0x10000 adresine yazar.</p>
+      </li>
+
+      <li><strong>Manuel flash – Windows (PowerShell / CMD)</strong>
+        <p>Önce Python ve esptool kurulu olmalı: <code>py -m pip install esptool</code></p>
+        <pre>
+py -m esptool --chip esp32c3 --port COM3 write_flash ^
+  0x0 bootloader.bin ^
+  0x8000 partitions.bin ^
+  0xe000 otadata.bin ^
+  0x10000 app.bin
+        </pre>
+        <p><code>COM3</code> yerine Aygıt Yöneticisi'ndeki gerçek portu yazın.</p>
       </li>
 
       <li><strong>Yüklemeyi doğrulayın</strong>
         <ul>
           <li>Yükleme tamamlandıktan sonra board otomatik yeniden başlar.</li>
-          <li>Seri portta <code>NerdMiner-C3 BTC Lottery v1.0.0</code> mesajı görünür.</li>
+          <li>Seri portta (115200 baud) <code>NerdMiner-C3 BTC Lottery v1.0.0</code> mesajı görünür.</li>
+          <li>Windows'ta seri izleme: <code>py -m esptool --port COM3 run</code> veya PuTTY (115200, 8N1).</li>
         </ul>
       </li>
     </ol>
 
     <hr>
-    <p><a href="index.html">Ana sayfaya dön</a></p>
+    <p><a href="index.html">Ana sayfaya dön</a> · <a href="mine.html">Web'de madencilik</a></p>
   </div>
 </body>
 </html>

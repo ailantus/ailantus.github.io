@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Madenciliği – NerdMiner-C3</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="miner-core.js"></script>
+</head>
+<body class="miner">
+  <header class="hero hero--miner">
+    <div class="container">
+      <h1>Web Madenciliği</h1>
+      <p class="subtitle">Tarayıcıda SHA-256 madenciliği · Stratum TCP (WebSocket köprüsü ile)</p>
+      <div class="hero-actions">
+        <a href="index.html" class="btn btn--ghost">← Ana sayfa</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="browserWarning" class="notice notice--warn" hidden>
+      <strong>Dikkat:</strong> Tarayıcınız Web Worker veya WebSocket desteklemiyor.
+      Chrome, Edge, Firefox veya Safari'nin güncel bir sürümünü kullanın.
+    </div>
+
+    <section class="card">
+      <h2>1) Köprüyü başlatın</h2>
+      <p>Tarayıcılar doğrudan TCP bağlantısı açamaz. Bu yüzden bilgisayarınızda küçük bir
+        <strong>WebSocket → Stratum</strong> köprüsü çalıştırmanız gerekir (Python 3, ek kurulum yok).</p>
+      <p><strong>Linux / macOS:</strong></p>
+      <pre>python3 tools/stratum_bridge.py</pre>
+      <p><strong>Windows (PowerShell veya CMD):</strong></p>
+      <pre>py tools\stratum_bridge.py</pre>
+      <p class="meta">Köprü betiği: <a href="tools/stratum_bridge.py" download>tools/stratum_bridge.py</a> ·
+        Varsayılan dinleme: <code>ws://localhost:8768</code> → <code>54.215.229.72:3333</code></p>
+    </section>
+
+    <section class="card status-card">
+      <div class="status-row">
+        <span id="statusDot" class="dot dot--off"></span>
+        <div class="status-text">
+          <div id="statusLabel" class="status-label">DURDURULDU</div>
+          <div id="statusDetail" class="status-detail">Havuz bekleniyor</div>
+        </div>
+        <div id="threadsLabel" class="status-threads"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">HASH ORANI</div>
+      <div id="hashrate" class="big-number">0 H/s</div>
+      <div id="totalHashes" class="meta">Toplam: 0 hash · 0 iş alındı</div>
+    </section>
+
+    <div class="stat-grid">
+      <div class="card stat-tile">
+        <div class="label">PAY (KABUL / GÖNDERİLEN)</div>
+        <div id="shares" class="stat-value">0/0</div>
+        <div id="rejected" class="meta">red: 0</div>
+      </div>
+      <div class="card stat-tile">
+        <div class="label">EN İYİ ZORLUK</div>
+        <div id="bestDiff" class="stat-value">-</div>
+        <div class="meta">hash zorluğu</div>
+      </div>
+      <div class="card stat-tile">
+        <div class="label">HAVUZ ZORLUĞU</div>
+        <div id="poolDiff" class="stat-value">-</div>
+        <div class="meta">hareketli hedef</div>
+      </div>
+      <div class="card stat-tile">
+        <div class="label">SÜRE</div>
+        <div id="uptime" class="stat-value">00:00</div>
+        <div id="jobId" class="meta">iş: -</div>
+      </div>
+    </div>
+
+    <button id="toggleBtn" class="btn btn--mine">▶ MADENCİLİĞİ BAŞLAT</button>
+
+    <section class="card">
+      <h2>Ayarlar</h2>
+      <div class="form-grid">
+        <label>Havuz adresi (host)
+          <input id="poolHost" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Port
+          <input id="poolPort" type="text" inputmode="numeric" autocomplete="off">
+        </label>
+        <label class="wide">Cüzdan / Worker
+          <input id="worker" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Havuz şifresi
+          <input id="poolPass" type="text" autocomplete="off">
+        </label>
+        <label>Köprü adresi (WebSocket)
+          <input id="bridgeUrl" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <label>İş parçacığı
+          <select id="threads"></select>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button id="saveBtn" class="btn btn--outline">Ayarları Kaydet</button>
+        <span id="saveMsg" class="meta"></span>
+      </div>
+      <p class="meta">Ayarlar tarayıcıda (localStorage) saklanır. Değişiklikler yeni başlatmada uygulanır.</p>
+    </section>
+
+    <section class="card">
+      <h2>Günlük</h2>
+      <div id="log" class="log-box"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Varsayılan havuz <code>54.215.229.72:3333</code> · cüzdan <code>bc1qqzv96…420wk</code></p>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const C = window.MinerCore;
+    const $ = function (id) { return document.getElementById(id); };
+
+    // Web Worker / WebSocket desteği kontrolü
+    const supported = ("WebSocket" in window) && ("Worker" in window);
+    if (!supported) {
+      const warn = $("browserWarning");
+      if (warn) warn.hidden = false;
+    }
+
+    const DEFAULTS = {
+      host: "54.215.229.72",
+      port: 3333,
+      worker: "bc1qqzv96u7mlps8ys6ungluvxwljgxl589yy420wk",
+      pass: "x",
+      bridge: "ws://localhost:8768",
+      threads: 0
+    };
+
+    // ---------------------------------------------------------------- durum
+    let running = false;
+    let ws = null;
+    let reconnectTimer = null;
+    let nextId = 1;
+    let subId = null, authId = null;
+    let extranonce1 = "";
+    let en2Size = 4;
+    let en2Counter = 0;
+    let difficulty = 1.0;
+    let currentJob = null;
+    let jobSeq = 0;
+    let jobCount = 0;
+    let pending = new Map();
+    let workers = [];
+    let activeThreads = 0;
+    let totalHashes = 0;
+    let sharesSubmitted = 0, sharesAccepted = 0, sharesRejected = 0;
+    let bestDifficulty = 0;
+    let startedAt = 0;
+    let stateText = "DURDURULDU";
+    let hashrate = 0;
+    let samples = [];
+    let logLines = [];
+    let rxBuf = "";
+
+    // ------------------------------------------------------------- yardımcı
+    function hex32(v) { return (v >>> 0).toString(16).padStart(8, "0"); }
+
+    function parseU32(hex) {
+      const v = parseInt(String(hex).slice(0, 8), 16);
+      return isNaN(v) ? 0 : (v >>> 0);
+    }
+
+    function writeU32LE(arr, off, v) {
+      arr[off] = v & 0xff;
+      arr[off + 1] = (v >>> 8) & 0xff;
+      arr[off + 2] = (v >>> 16) & 0xff;
+      arr[off + 3] = (v >>> 24) & 0xff;
+    }
+
+    function log(line) {
+      const d = new Date();
+      const ts = [d.getHours(), d.getMinutes(), d.getSeconds()]
+        .map(function (x) { return String(x).padStart(2, "0"); }).join(":");
+      logLines.push(ts + "  " + line);
+      if (logLines.length > 300) logLines.shift();
+      renderLog();
+    }
+
+    function renderLog() {
+      const box = $("log");
+      if (!box) return;
+      const frag = document.createDocumentFragment();
+      const shown = logLines.slice(-100);
+      for (let i = 0; i < shown.length; i++) {
+        const line = shown[i];
+        const div = document.createElement("div");
+        div.className = "log-line";
+        if (line.indexOf("kabul edildi") >= 0) div.classList.add("log-ok");
+        else if (line.indexOf("BLOK") >= 0) div.classList.add("log-block");
+        else if (line.indexOf("reddedildi") >= 0 || line.indexOf("hata") >= 0 ||
+                 line.indexOf("HATA") >= 0 || line.indexOf("RED") >= 0) div.classList.add("log-err");
+        div.textContent = line;
+        frag.appendChild(div);
+      }
+      box.innerHTML = "";
+      box.appendChild(frag);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // -------------------------------------------------------------- ayarlar
+    function loadSettings() {
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem("btcminer_web") || "{}"); } catch (e) { s = {}; }
+      $("poolHost").value = s.host || DEFAULTS.host;
+      $("poolPort").value = s.port || DEFAULTS.port;
+      $("worker").value = s.worker || DEFAULTS.worker;
+      $("poolPass").value = s.pass !== undefined && s.pass !== "" ? s.pass : DEFAULTS.pass;
+      $("bridgeUrl").value = s.bridge || DEFAULTS.bridge;
+      populateThreads(s.threads || 0);
+    }
+
+    function readSettings() {
+      const host = ($("poolHost").value || "").trim() || DEFAULTS.host;
+      const port = parseInt($("poolPort").value, 10) || DEFAULTS.port;
+      const worker = ($("worker").value || "").trim() || DEFAULTS.worker;
+      const pass = $("poolPass").value || "x";
+      const bridge = ($("bridgeUrl").value || "").trim() || DEFAULTS.bridge;
+      const threads = parseInt($("threads").value, 10) || 0;
+      return { host: host, port: port, worker: worker, pass: pass, bridge: bridge, threads: threads };
+    }
+
+    function saveSettings() {
+      const s = readSettings();
+      try { localStorage.setItem("btcminer_web", JSON.stringify(s)); } catch (e) {}
+      $("saveMsg").textContent = "Kaydedildi";
+      setTimeout(function () { $("saveMsg").textContent = ""; }, 2000);
+    }
+
+    function populateThreads(saved) {
+      const hc = Math.max(1, navigator.hardwareConcurrency || 4);
+      const sel = $("threads");
+      sel.innerHTML = "";
+      const opt0 = document.createElement("option");
+      opt0.value = "0";
+      opt0.textContent = "Oto (" + hc + ")";
+      sel.appendChild(opt0);
+      const opts = [1, 2, 4, 8, hc]
+        .filter(function (v, i, a) { return v <= hc && a.indexOf(v) === i; })
+        .sort(function (a, b) { return a - b; });
+      for (let i = 0; i < opts.length; i++) {
+        const o = document.createElement("option");
+        o.value = String(opts[i]);
+        o.textContent = String(opts[i]);
+        sel.appendChild(o);
+      }
+      const want = String(saved || 0);
+      let exists = false;
+      for (let i = 0; i < sel.options.length; i++) if (sel.options[i].value === want) exists = true;
+      sel.value = exists ? want : "0";
+    }
+
+    function resolveThreads(v) {
+      const hc = Math.max(1, navigator.hardwareConcurrency || 4);
+      if (!v || v <= 0) return hc;
+      return Math.min(v, hc);
+    }
+
+    // -------------------------------------------------------------- arayüz
+    function updateUi() {
+      const dot = $("statusDot");
+      let dotClass = "dot--off";
+      if (running) {
+        if (stateText === "HAVUZDA") dotClass = "dot--ok";
+        else if (stateText === "YETKİ RED") dotClass = "dot--err";
+        else dotClass = "dot--wait";
+      }
+      dot.className = "dot " + dotClass;
+
+      const label = $("statusLabel");
+      label.textContent = running ? stateText : "DURDURULDU";
+      label.className = "status-label " + dotClass;
+
+      const s = readSettings();
+      $("statusDetail").textContent = running
+        ? (s.host + ":" + s.port + " · " + s.worker)
+        : "Havuz bekleniyor";
+      $("threadsLabel").textContent = activeThreads ? (activeThreads + " çekirdek") : "";
+
+      $("hashrate").textContent = C.fmtHashrate(hashrate);
+      $("totalHashes").textContent = "Toplam: " + C.fmtHashes(totalHashes) + " hash · " + jobCount + " iş alındı";
+      $("shares").textContent = sharesAccepted + "/" + sharesSubmitted;
+      $("shares").className = "stat-value" + (sharesAccepted > 0 ? " stat-value--ok" : "");
+      $("rejected").textContent = "red: " + sharesRejected;
+      $("bestDiff").textContent = C.fmtDiff(bestDifficulty);
+      $("poolDiff").textContent = difficulty > 0 ? C.fmtDiff(difficulty) : "-";
+      $("uptime").textContent = C.fmtDuration(running ? (Date.now() - startedAt) / 1000 : 0);
+      $("jobId").textContent = "iş: " + (currentJob ? currentJob.jobId : "-");
+
+      const btn = $("toggleBtn");
+      btn.textContent = running ? "✕ MADENCİLİĞİ DURDUR" : "▶ MADENCİLİĞİ BAŞLAT";
+      btn.classList.toggle("btn--stop", running);
+    }
+
+    setInterval(function () {
+      if (!running) {
+        if (hashrate !== 0) { hashrate = 0; updateUi(); }
+        return;
+      }
+      const now = Date.now();
+      samples.push([now, totalHashes]);
+      while (samples.length > 8) samples.shift();
+      const first = samples[0];
+      const dt = now - first[0];
+      hashrate = dt >= 1000 ? ((totalHashes - first[1]) * 1000.0) / dt : 0;
+      updateUi();
+    }, 500);
+
+    // ---------------------------------------------------------------- workers
+    function startWorkers(n) {
+      stopWorkers();
+      for (let i = 0; i < n; i++) {
+        const w = new Worker("miner-worker.js");
+        w.onmessage = function (ev) {
+          const m = ev.data;
+          if (!m) return;
+          if (m.type === "hashes") {
+            if (running && currentJob) totalHashes += m.count;
+          } else if (m.type === "best") {
+            if (m.diff > bestDifficulty) bestDifficulty = m.diff;
+          } else if (m.type === "share") {
+            onWorkerShare(m);
+          }
+        };
+        w.onerror = function (e) {
+          log("[miner] worker hatası: " + (e && e.message ? e.message : "bilinmeyen"));
+        };
+        workers.push(w);
+      }
+      if (currentJob) broadcastJob();
+    }
+
+    function stopWorkers() {
+      for (let i = 0; i < workers.length; i++) {
+        try {
+          workers[i].postMessage({ type: "stop" });
+          workers[i].terminate();
+        } catch (e) {}
+      }
+      workers = [];
+    }
+
+    function broadcastJob() {
+      if (!currentJob) return;
+      const j = currentJob;
+      const payload = {
+        type: "job",
+        job: {
+          seq: j.seq,
+          jobId: j.jobId,
+          en2: j.en2,
+          ntimeHex: j.ntimeHex,
+          prefix: j.prefix,
+          blockTarget: j.blockTarget,
+          shareTarget: j.shareTarget
+        }
+      };
+      for (let i = 0; i < workers.length; i++) workers[i].postMessage(payload);
+    }
+
+    function broadcastTarget() {
+      if (!currentJob) return;
+      const payload = { type: "target", shareTarget: currentJob.shareTarget };
+      for (let i = 0; i < workers.length; i++) workers[i].postMessage(payload);
+    }
+
+    function onWorkerShare(m) {
+      if (!running || !currentJob || m.seq !== currentJob.seq) return;
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      const s = readSettings();
+      const id = nextId++;
+      pending.set(id, { block: !!m.block });
+      sharesSubmitted++;
+      sendJson({
+        id: id,
+        method: "mining.submit",
+        params: [s.worker, m.jobId, m.en2, m.ntimeHex, hex32(m.nonce)]
+      });
+      log("[miner] pay gönderildi: nonce=" + hex32(m.nonce) +
+        " diff=" + (m.diff || 0).toFixed(6) + (m.block ? " (BLOK!)" : ""));
+      updateUi();
+    }
+
+    // -------------------------------------------------------------- stratum
+    function buildBridgeUrl(s) {
+      const sep = s.bridge.indexOf("?") >= 0 ? "&" : "?";
+      return s.bridge + sep + "host=" + encodeURIComponent(s.host) +
+        "&port=" + encodeURIComponent(String(s.port));
+    }
+
+    function sendJson(obj) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(obj) + "\n");
+      }
+    }
+
+    function connect(s) {
+      if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+
+      const url = buildBridgeUrl(s);
+      log("[havuz] köprüye bağlanılıyor: " + url);
+      let sock;
+      try {
+        sock = new WebSocket(url);
+      } catch (e) {
+        log("[havuz] WebSocket oluşturulamadı: " + e.message);
+        scheduleReconnect(s);
+        return;
+      }
+      ws = sock;
+      rxBuf = "";
+
+      sock.onopen = function () {
+        if (ws !== sock) return;
+        stateText = "TCP BAĞLI";
+        log("[havuz] köprüye bağlanıldı");
+        subId = nextId++;
+        sendJson({ id: subId, method: "mining.subscribe", params: ["NerdMiner-Web/1.0.0"] });
+        updateUi();
+      };
+
+      sock.onmessage = function (ev) {
+        if (ws !== sock) return;
+        rxBuf += String(ev.data);
+        let idx;
+        while ((idx = rxBuf.indexOf("\n")) >= 0) {
+          const line = rxBuf.slice(0, idx).trim();
+          rxBuf = rxBuf.slice(idx + 1);
+          if (line) handleLine(line);
+        }
+        if (rxBuf.length > 65536) rxBuf = "";
+      };
+
+      sock.onerror = function () {
+        if (ws !== sock) return;
+        log("[havuz] WebSocket hatası – köprü çalışıyor mu? (python3 tools/stratum_bridge.py)");
+      };
+
+      sock.onclose = function () {
+        if (ws !== sock) return;
+        ws = null;
+        if (!running) return;
+        stateText = "BAĞLANIYOR";
+        currentJob = null;
+        log("[havuz] bağlantı kapandı, 5 saniye sonra tekrar denenecek");
+        updateUi();
+        scheduleReconnect(s);
+      };
+    }
+
+    function scheduleReconnect(s) {
+      if (!running) return;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(function () {
+        reconnectTimer = null;
+        if (running) connect(s);
+      }, 5000);
+    }
+
+    function handleLine(line) {
+      let json;
+      try {
+        json = JSON.parse(line);
+      } catch (e) {
+        log("[havuz] JSON hatası: " + line.slice(0, 80));
+        return;
+      }
+      if (!json) return;
+
+      if (json.method) {
+        const params = json.params || [];
+        if (json.method === "mining.notify") {
+          handleNotify(params);
+        } else if (json.method === "mining.set_difficulty") {
+          const d = parseFloat(params[0]);
+          difficulty = d > 0 ? d : 1.0;
+          log("[havuz] zorluk: " + difficulty.toFixed(6));
+          if (currentJob) {
+            currentJob.shareTarget = C.targetFromDifficulty(difficulty);
+            broadcastTarget();
+          }
+          updateUi();
+        } else if (json.method === "mining.set_extranonce") {
+          extranonce1 = String(params[0] || "");
+          const sz = parseInt(params[1], 10);
+          if (sz >= 1 && sz <= 8) en2Size = sz;
+          log("[havuz] extranonce güncellendi, yeni iş bekleniyor");
+        } else if (json.method === "mining.ping") {
+          sendJson({ id: null, method: "mining.pong", params: [] });
+        }
+        return;
+      }
+
+      if (json.id === null || json.id === undefined) return;
+
+      if (json.id === subId) {
+        if (Array.isArray(json.result)) {
+          extranonce1 = String(json.result[1] || "");
+          const sz = parseInt(json.result[2], 10);
+          en2Size = (sz >= 1 && sz <= 8) ? sz : 4;
+          stateText = "ABONE OLUNDU";
+          log("[havuz] abone olundu, extranonce1=" + extranonce1 + ", en2=" + en2Size);
+          const s = readSettings();
+          authId = nextId++;
+          sendJson({ id: authId, method: "mining.authorize", params: [s.worker, s.pass] });
+          sendJson({ id: nextId++, method: "mining.suggest_difficulty", params: [0.001] });
+          updateUi();
+        }
+      } else if (json.id === authId) {
+        if (json.result === true) {
+          stateText = "HAVUZDA";
+          log("[havuz] yetkilendirme: OK");
+        } else {
+          stateText = "YETKİ RED";
+          log("[havuz] yetkilendirme RED: " + (json.error ? JSON.stringify(json.error) : ""));
+        }
+        updateUi();
+      } else {
+        const info = pending.get(json.id);
+        pending.delete(json.id);
+        if (json.result === true) {
+          sharesAccepted++;
+          log(info && info.block ? "[havuz] *** BLOK ADAYI KABUL EDİLDİ ***" : "[havuz] pay kabul edildi");
+        } else {
+          sharesRejected++;
+          const msg = (Array.isArray(json.error) && json.error[1]) ? json.error[1] : "reddedildi";
+          log("[havuz] pay reddedildi: " + msg);
+        }
+        updateUi();
+      }
+    }
+
+    function handleNotify(params) {
+      if (!params || params.length < 8 || !extranonce1) return;
+      const jobId = String(params[0] || "");
+      const prevHash = String(params[1] || "");
+      const coinb1 = String(params[2] || "");
+      const coinb2 = String(params[3] || "");
+      const branches = Array.isArray(params[4]) ? params[4].map(String) : [];
+      const versionHex = String(params[5] || "");
+      const nbitsHex = String(params[6] || "");
+      const ntimeHex = String(params[7] || "");
+      if (!jobId || !prevHash || !coinb1 || !versionHex || !nbitsHex || !ntimeHex) return;
+
+      en2Counter++;
+      const width = Math.min(en2Size * 2, 16);
+      let en2 = en2Counter.toString(16).padStart(width, "0");
+      if (en2.length > width) en2 = en2.slice(en2.length - width);
+
+      const cbBytes = C.hexToBytes(coinb1 + extranonce1 + en2 + coinb2);
+      if (cbBytes.length === 0) return;
+
+      let merkle = C.sha256d(cbBytes);
+      for (let i = 0; i < branches.length; i++) {
+        const bb = C.hexToBytes(branches[i]);
+        if (bb.length !== 32) continue;
+        const both = new Uint8Array(64);
+        both.set(merkle, 0);
+        both.set(bb, 32);
+        merkle = C.sha256d(both);
+      }
+
+      const prev = C.hexToBytes(prevHash);
+      if (prev.length !== 32) return;
+      for (let i = 0; i < 32; i += 4) {
+        const t0 = prev[i]; prev[i] = prev[i + 3]; prev[i + 3] = t0;
+        const t1 = prev[i + 1]; prev[i + 1] = prev[i + 2]; prev[i + 2] = t1;
+      }
+
+      const version = parseU32(versionHex);
+      const ntime = parseU32(ntimeHex);
+      const nbits = parseU32(nbitsHex);
+
+      const prefix = new Uint8Array(76);
+      writeU32LE(prefix, 0, version);
+      prefix.set(prev, 4);
+      prefix.set(merkle, 36);
+      writeU32LE(prefix, 68, ntime);
+      writeU32LE(prefix, 72, nbits);
+
+      const blockTarget = C.targetFromNbits(nbitsHex);
+      const shareTarget = C.targetFromDifficulty(difficulty);
+
+      jobSeq++;
+      currentJob = {
+        seq: jobSeq,
+        jobId: jobId,
+        en2: en2,
+        ntimeHex: hex32(ntime),
+        prefix: prefix,
+        blockTarget: blockTarget,
+        shareTarget: shareTarget
+      };
+      jobCount++;
+      log("[havuz] yeni iş " + jobId + " (zorluk " + difficulty.toFixed(4) + ")");
+      log("[miner] yeni iş: " + jobId + " (hedef diff: " + difficulty.toFixed(6) + ")");
+      broadcastJob();
+      updateUi();
+    }
+
+    // ----------------------------------------------------------- başlat/durdur
+    function startMining() {
+      if (running) return;
+      const s = readSettings();
+      saveSettings();
+      running = true;
+      startedAt = Date.now();
+      stateText = "BAĞLANIYOR";
+      totalHashes = 0;
+      sharesSubmitted = 0;
+      sharesAccepted = 0;
+      sharesRejected = 0;
+      bestDifficulty = 0;
+      jobCount = 0;
+      jobSeq = 0;
+      currentJob = null;
+      pending.clear();
+      samples = [];
+      hashrate = 0;
+      activeThreads = resolveThreads(s.threads);
+      startWorkers(activeThreads);
+      log("[miner] başlatıldı: " + s.host + ":" + s.port + " · worker=" + s.worker +
+        " · " + activeThreads + " iş parçacığı");
+      connect(s);
+      updateUi();
+    }
+
+    function stopMining() {
+      if (!running) return;
+      running = false;
+      if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      stopWorkers();
+      currentJob = null;
+      stateText = "DURDURULDU";
+      hashrate = 0;
+      log("[miner] durduruldu");
+      updateUi();
+    }
+
+    // ------------------------------------------------------------- başlangıç
+    $("toggleBtn").addEventListener("click", function () {
+      if (running) stopMining(); else startMining();
+    });
+    $("saveBtn").addEventListener("click", saveSettings);
+
+    loadSettings();
+    renderLog();
+    updateUi();
+    log("[web] hazır. Havuz: " + DEFAULTS.host + ":" + DEFAULTS.port + " · köprü: " + DEFAULTS.bridge);
+  })();
+  </script>
+</body>
+</html>

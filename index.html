@@ -1,19 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NerdMiner‑C3 – ESP32‑C3 Super Mini Firmware &amp; App</title>
+  <title>NerdMiner‑C3 – ESP32‑C3 Super Mini Firmware &amp; App</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <script type="module" src="esp-web-tools/install-button.js?module"></script>
 </head>
 <body>
   <header class="hero">
     <div class="container">
       <h1>NerdMiner‑C3</h1>
-      <p class="subtitle">BTC Lottery miner firmware for ESP32‑C3 Super Mini</p>
+      <p class="subtitle">BTC Lottery miner firmware for ESP32‑C3 Super Mini</p>
       <div class="hero-actions">
         <a href="#flash" class="btn btn--primary">Flash via USB (browser)</a>
+        <a href="mine.html" class="btn btn--primary">⛏ Web'de madencilik</a>
         <a href="#downloads" class="btn btn--outline">Manual downloads</a>
       </div>
     </div>
@@ -21,13 +23,55 @@
 
   <main class="container">
     <section id="flash" class="card">
-      <h2>Flash firmware from your browser</h2>
-      <p>Connect your ESP32‑C3 Super Mini via USB. Click <strong>Connect</strong>, select the serial port, then press <strong>Flash</strong>. The bootloader, partition table and app are written automatically.</p>
+      <h2>Flash firmware from your browser (Windows / macOS / Linux)</h2>
+      <p>Connect your ESP32‑C3 Super Mini via USB. Click <strong>Connect</strong>, select the serial port, then press <strong>Install</strong>. The bootloader, partition table and app are written automatically.</p>
+
+      <div id="serialWarning" class="notice notice--warn" hidden>
+        <strong>Tarayıcı Web Serial'ı desteklemiyor.</strong>
+        Windows'ta <a href="https://www.google.com/chrome/" target="_blank" rel="noopener">Google Chrome</a> veya
+        <a href="https://www.microsoft.com/edge" target="_blank" rel="noopener">Microsoft Edge</a> kullanın
+        (Firefox ve Safari Web Serial'ı desteklemez). Sayfa <code>https://</code> üzerinden açılmalıdır.
+      </div>
+      <div id="insecureWarning" class="notice notice--warn" hidden>
+        <strong>Güvenli bağlantı gerekli:</strong> USB yükleme için sayfa HTTPS ile açılmalıdır.
+      </div>
+
       <esp-web-install-button
         manifest="https://ailantus.github.io/manifest.json"
-        server="https://esphome.github.io/esp-web-tools"
         class="esp-web-tools--large"
       ></esp-web-install-button>
+
+      <p class="meta" id="serialSupportNote"></p>
+    </section>
+
+    <section class="card" id="windows">
+      <h2>Windows'ta USB firmware yükleme</h2>
+      <ol class="steps">
+        <li><strong>Tarayıcı:</strong> Chrome veya Edge kullanın (Web Serial API gerekir).
+          Türkiye'deki bazı tarayıcılar (ör. Yandex, Firefox) bu API'yi desteklemez.</li>
+        <li><strong>Kablo:</strong> Veri ileten bir USB kablosu kullanın (yalnızca şarj eden kablo olmaz).</li>
+        <li><strong>Sürücü:</strong>
+          <ul>
+            <li>ESP32‑C3 Super Mini'nin <em>yerleşik USB</em> portu (USB Serial/JTAG): Windows 10/11'de sürücü gerekmez,
+              aygıt <strong>Aygıt Yöneticisi → Bağlantı noktaları (COM &amp; LPT)</strong> altında
+              <code>USB Seri Aygıtı (COMx)</code> olarak görünür.</li>
+            <li>CP210x/CH340 USB‑UART çipli kartlarda:
+              <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">Silicon Labs CP210x sürücüsü</a>
+              veya <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">CH340 sürücüsü</a> kurun.</li>
+          </ul>
+        </li>
+        <li><strong>Bağla:</strong> USB kabloyu takın, ardından sayfadaki <strong>Connect</strong> düğmesine basın.
+          Açılan listede <code>COM3</code>, <code>COM5</code> gibi ilgili portu seçin.</li>
+        <li><strong>Yükle:</strong> Port seçildikten sonra <strong>Install</strong> (veya <strong>Flash</strong>) düğmesine basın.
+          "Leaving… Hard resetting via RTS pin…" yazısını görünce işlem tamamdır.</li>
+      </ol>
+      <p><strong>Port açılmazsa / bulunamazsa:</strong></p>
+      <ul class="steps">
+        <li>Arduino IDE Serial Monitor, PuTTY, PlatformIO monitor gibi portu tutan tüm programları kapatın.</li>
+        <li>Kartı USB'den çıkarıp takın; birkaç saniye içinde <strong>Connect</strong> → port listesini yenileyin.</li>
+        <li>Kart boot döngüsündeyse <strong>BOOT</strong> düğmesine basılı tutup USB'yi takın, sonra bırakın.</li>
+        <li>Farklı bir USB portu/kablo deneyin (USB hub kullanmayın).</li>
+      </ul>
     </section>
 
     <section id="downloads" class="card">
@@ -57,6 +101,7 @@
           <ul class="parts-list">
             <li><a href="firmware/esp32c3/bootloader.bin" download>bootloader.bin (0x0)</a></li>
             <li><a href="firmware/esp32c3/partitions.bin" download>partitions.bin (0x8000)</a></li>
+            <li><a href="firmware/esp32c3/otadata.bin" download>otadata.bin (0xe000)</a></li>
             <li><a href="firmware/esp32c3/app.bin" download>app.bin (0x10000)</a></li>
           </ul>
         </div>
@@ -67,9 +112,9 @@
       <h2>How to flash</h2>
       <ol class="steps">
         <li>Plug the ESP32‑C3 Super Mini into a USB port (Linux / macOS / Windows).</li>
-        <li>Open this page in Chrome, Edge or another browser that supports the Web Serial API.</li>
-        <li>Click <strong>Flash via USB</strong> above → <strong>Connect</strong> → choose your port.</li>
-        <li>Press <strong>Flash</strong> and wait for “Leaving… Hard resetting via RTS pin…”.</li>
+        <li>Open this page in Chrome or Edge (Web Serial API support).</li>
+        <li>Click <strong>Flash via USB</strong> above → <strong>Connect</strong> → choose your COM/tty port.</li>
+        <li>Press <strong>Install</strong> and wait for “Leaving… Hard resetting via RTS pin…”.</li>
         <li>Open a serial monitor at 115200 baud to verify the banner: <code>NerdMiner‑C3 BTC Lottery v1.0.0</code>.</li>
       </ol>
     </section>
@@ -78,11 +123,13 @@
       <h2>FAQ</h2>
       <dl>
         <dt>Does clicking “Download” start the file?</dt>
-        <dd>Yes – the links below point to files hosted on this same GitHub Pages site, so browsers treat them as downloads.</dd>
+        <dd>Yes – the links point to files hosted on this same GitHub Pages site, so browsers treat them as downloads.</dd>
         <dt>What pool and wallet are pre‑configured?</dt>
         <dd>Pool: <code>54.215.229.72:3333</code>. Wallet: <code>bc1qqzv96u7mlps8ys6ungluvxwljgxl589yy420wk</code>. You can change them over the serial console or BLE after flashing.</dd>
-        <dt>Does this work on Windows?</dt>
-        <dd>Yes. You may need to grant the browser permission to access the serial port.</dd>
+        <dt>Does the browser flash work on Windows?</dt>
+        <dd>Yes – with Chrome or Edge over HTTPS. See the “Windows'ta USB firmware yükleme” section above.</dd>
+        <dt>Can I mine in the browser?</dt>
+        <dd>Yes – open the <a href="mine.html">Web Madenciliği</a> page. Browsers cannot open raw TCP sockets, so a small local WebSocket → Stratum bridge script is required (included in the repo: <code>tools/stratum_bridge.py</code>).</dd>
       </dl>
     </section>
   </main>
@@ -94,13 +141,23 @@
   </footer>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // expose the ESP‑Web‑Tools component after the page loads
-      const tools = document.querySelector('esp-web-tools');
-      if (tools) {
-        // optional: store last selected port in localStorage
+    (function () {
+      "use strict";
+      var hasSerial = ("serial" in navigator);
+      var secure = window.isSecureContext;
+      var warn = document.getElementById("serialWarning");
+      var insecure = document.getElementById("insecureWarning");
+      var note = document.getElementById("serialSupportNote");
+      if (!hasSerial && warn) warn.hidden = false;
+      if (!secure && insecure) insecure.hidden = false;
+      if (note) {
+        var ua = navigator.userAgent || "";
+        var isWin = /Windows/i.test(ua);
+        note.textContent = (hasSerial && secure)
+          ? ("Web Serial destekleniyor" + (isWin ? " (Windows algılandı)" : "") + " – Connect düğmesi hazır.")
+          : "Web Serial bu tarayıcıda kullanılamıyor. Chrome / Edge (HTTPS) kullanın.";
       }
-    });
+    })();
   </script>
 </body>
 </html>

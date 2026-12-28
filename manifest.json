@@ -1,6 +1,6 @@
 {
+  "name": "NerdMiner-C3 BTC Lottery",
   "version": "1.0.0",
-  "homeAssistant": "no",
   "new_install_prompt_erase": true,
   "builds": [
     {
@@ -8,6 +8,7 @@
       "parts": [
         { "path": "/firmware/esp32c3/bootloader.bin", "offset": 0 },
         { "path": "/firmware/esp32c3/partitions.bin", "offset": 32768 },
+        { "path": "/firmware/esp32c3/otadata.bin", "offset": 57344 },
         { "path": "/firmware/esp32c3/app.bin", "offset": 65536 }
       ]
     }

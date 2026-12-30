@@ -153,6 +153,15 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
         </div>
 
         <div class="download-card">
+          <h3>Firmware (ESP32 klasik)</h3>
+          <p>CP210x/CH340 çipli ESP32 kartları için: BLE + HTTP takip. 0x10000 adresine yazılır.</p>
+          <a href="firmware/esp32/nerdminer-esp32-firmware-v1.0.0.bin" download class="btn btn--download">
+            ⬇️ Download nerdminer‑esp32‑firmware‑v1.0.0.bin
+          </a>
+          <p class="meta">Size: 1.1 MB • Offset: 0x10000 • BLE + HTTP</p>
+        </div>
+
+        <div class="download-card">
           <h3>Firmware (ESP8266 / NodeMCU)</h3>
           <p>BLE'siz kartlar için: HTTP takip (<code>/stats</code>, <code>/cmd</code>). 0x0 adresine yazılır.</p>
           <a href="firmware/esp8266/nerdminer-esp8266-firmware-v1.0.0.bin" download class="btn btn--download">

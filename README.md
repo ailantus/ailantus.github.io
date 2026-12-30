@@ -12,6 +12,7 @@ Bu depo <https://ailantus.github.io/> adresindeki GitHub Pages sitesidir.
 | `upload.html` | Yerel dosya seçip indirme bağlantısı oluşturma |
 | `manifest.json` | ESP Web Tools firmware manifesti (ESP32-C3) |
 | `firmware/esp32c3/` | `bootloader.bin` (0x0), `partitions.bin` (0x8000), `otadata.bin` (0xe000), `app.bin` (0x10000) |
+| `firmware/esp32/` | `app.bin` / `nerdminer-esp32-firmware-v1.0.0.bin` (0x10000) – klasik ESP32, BLE + HTTP |
 | `firmware/esp8266/` | `app.bin` / `nerdminer-esp8266-firmware-v1.0.0.bin` (0x0) – HTTP `/stats`, `/cmd`, `/` takibi |
 | `downloads/` | Android APK, firmware bin dosyaları, Windows ZIP paketleri |
 | `tools/stratum_bridge.py` | WebSocket → Stratum TCP köprüsü (Python 3 stdlib) |

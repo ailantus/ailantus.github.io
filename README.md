@@ -12,8 +12,19 @@ Bu depo <https://ailantus.github.io/> adresindeki GitHub Pages sitesidir.
 | `upload.html` | Yerel dosya seçip indirme bağlantısı oluşturma |
 | `manifest.json` | ESP Web Tools firmware manifesti (ESP32-C3) |
 | `firmware/esp32c3/` | `bootloader.bin` (0x0), `partitions.bin` (0x8000), `otadata.bin` (0xe000), `app.bin` (0x10000) |
-| `downloads/` | Android APK |
+| `firmware/esp8266/` | `app.bin` / `nerdminer-esp8266-firmware-v1.0.0.bin` (0x0) – HTTP `/stats`, `/cmd`, `/` takibi |
+| `downloads/` | Android APK, firmware bin dosyaları, Windows ZIP paketleri |
 | `tools/stratum_bridge.py` | WebSocket → Stratum TCP köprüsü (Python 3 stdlib) |
+
+## Cihaz üzerinden takip (HTTP)
+
+ESP32/ESP32-C3 (BLE + HTTP) ve ESP8266 (sadece HTTP) firmware'leri `http://<cihaz-ip>/` altında:
+
+- `GET /stats` → BLE ile aynı istatistik JSON'u
+- `GET /cmd?c=<komut>` → seri konsol komutları (`stats`, `start`, `stop`, `reboot`, `wifi <ssid>|<sifre>`, `pool <host>|<port>`, `addr <btc_adresi>`)
+- `GET /` → küçük durum sayfası
+
+Android uygulamasında "WiFi ile takip" kartı bu `/stats` ucunu 3 saniyede bir sorgular; "Otomatik Bul" yerel /24 ağını tarar.
 
 ## Web madenciliği nasıl çalışır?
 

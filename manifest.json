@@ -11,6 +11,12 @@
         { "path": "/firmware/esp32c3/otadata.bin", "offset": 57344 },
         { "path": "/firmware/esp32c3/app.bin", "offset": 65536 }
       ]
+    },
+    {
+      "chipFamily": "ESP8266",
+      "parts": [
+        { "path": "/firmware/esp8266/app.bin", "offset": 0 }
+      ]
     }
   ]
 }

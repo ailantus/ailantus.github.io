@@ -143,7 +143,22 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
           <a href="firmware/esp32c3/nerdminer-c3-firmware-v1.0.0.bin" download class="btn btn--download">
             ⬇️ Download nerdminer‑c3‑firmware‑v1.0.0.bin
           </a>
-          <p class="meta">Size: 1 MB • Offset: 0x10000</p>
+          <p class="meta">Size: 1 MB • Offset: 0x10000 • BLE + HTTP takip</p>
+          <p class="meta">
+            <a href="firmware/esp32c3/nerdminer-c3-firmware-v1.0.0.bin" download>firmware bin</a> ·
+            <a href="firmware/esp32c3/bootloader.bin" download>bootloader</a> ·
+            <a href="firmware/esp32c3/partitions.bin" download>partitions</a> ·
+            <a href="firmware/esp32c3/otadata.bin" download>otadata</a>
+          </p>
+        </div>
+
+        <div class="download-card">
+          <h3>Firmware (ESP8266 / NodeMCU)</h3>
+          <p>BLE'siz kartlar için: HTTP takip (<code>/stats</code>, <code>/cmd</code>). 0x0 adresine yazılır.</p>
+          <a href="firmware/esp8266/nerdminer-esp8266-firmware-v1.0.0.bin" download class="btn btn--download">
+            ⬇️ Download nerdminer‑esp8266‑firmware‑v1.0.0.bin
+          </a>
+          <p class="meta">Size: 345 KB • Offset: 0x0 • WiFi ile takip</p>
         </div>
 
         <div class="download-card">

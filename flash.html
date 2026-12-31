@@ -15,7 +15,7 @@
     <ol>
       <li><strong>Gerekli dosyalar</strong>
         <ul>
-          <li><a href="firmware/esp32c3/nerdminer-c3-firmware-v1.0.0.bin" download>nerdminer‑c3‑firmware‑v1.0.0.bin</a> – 0x10000 adresine yazılır</li>
+          <li><a href="firmware/esp32c3/nerdminer-c3-firmware-v1.1.0.bin" download>nerdminer‑c3‑firmware‑v1.1.0.bin</a> – 0x10000 adresine yazılır</li>
           <li><a href="firmware/esp32c3/bootloader.bin" download>bootloader.bin</a> – 0x0 adresine (yoksa)</li>
           <li><a href="firmware/esp32c3/partitions.bin" download>partitions.bin</a> – 0x8000 adresine (yoksa)</li>
           <li><a href="firmware/esp32c3/otadata.bin" download>otadata.bin</a> – 0xe000 adresine (app0'dan başlamak için)</li>
@@ -40,7 +40,7 @@
         <pre>
 esptool.py --chip esp32c3 --port /dev/ttyACM0 \\
   --before no_reset --after no_reset \\
-  write_flash 0x10000 nerdminer-c3-firmware-v1.0.0.bin
+  write_flash 0x10000 nerdminer-c3-firmware-v1.1.0.bin
         </pre>
       </li>
 
@@ -61,7 +61,7 @@ py -m esptool --chip esp32c3 --port COM3 write_flash ^
           Chrome 109 / Edge 109'dur. Connect düğmesi görünmüyorsa manuel yöntem:</p>
         <ul>
           <li>Hazır ZIP paketi:
-            <a href="downloads/nerdminer-c3-flash-files-v1.0.0.zip" download>nerdminer-c3-flash-files-v1.0.0.zip</a>
+            <a href="downloads/nerdminer-c3-flash-files-v1.1.0.zip" download>nerdminer-c3-flash-files-v1.1.0.zip</a>
             (bootloader + partitions + otadata + app + <code>flash_windows.bat</code>)</li>
           <li>Python 3.8.10 (32‑bit) – Windows 7'de çalışan son sürüm:
             <a href="https://www.python.org/downloads/release/python-3810/" target="_blank" rel="noopener">python.org</a></li>
@@ -73,7 +73,7 @@ py -m esptool --chip esp32c3 --port COM3 write_flash ^
       <li><strong>Yüklemeyi doğrulayın</strong>
         <ul>
           <li>Yükleme tamamlandıktan sonra board otomatik yeniden başlar.</li>
-          <li>Seri portta (115200 baud) <code>NerdMiner-C3 BTC Lottery v1.0.0</code> mesajı görünür.</li>
+          <li>Seri portta (115200 baud) <code>NerdMiner-C3 BTC Lottery v1.1.0</code> mesajı görünür.</li>
           <li>Windows'ta seri izleme: <code>py -m esptool --port COM3 run</code> veya PuTTY (115200, 8N1).</li>
         </ul>
       </li>

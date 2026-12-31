@@ -134,6 +134,25 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
       </ul>
     </section>
 
+    <section class="card" id="ota">
+      <h2>OTA ile Firmware Güncelleme (kablo olmadan)</h2>
+      <p>Kart WiFi'ye bağlandıktan sonra yeni firmware'i USB kablosu olmadan ağ üzerinden yükleyebilirsiniz.
+        Tüm hedeflerde (ESP32‑C3, ESP32, ESP8266) desteklenir; ayarlar (WiFi/cüzdan/havuz) korunur.</p>
+      <ol class="steps">
+        <li>Tarayıcıda <code>http://&lt;kart-ip&gt;/</code> adresini açın (durum sayfası).</li>
+        <li><strong>“Firmware Güncelle (OTA)”</strong> bağlantısına basın, yeni <code>.bin</code> dosyasını seçin ve
+          <strong>“Yükle ve Güncelle”</strong> düğmesine basın.</li>
+        <li>Cihaz yükleme bitince kendini yeniden başlatır.</li>
+      </ol>
+      <p>Komut satırından HTTP OTA:</p>
+      <pre>curl -F "update=@firmware.bin" http://KART-IP/update</pre>
+      <p>PlatformIO / ArduinoOTA (host <code>NerdMiner-C3</code>, port <code>3232</code>, şifre <code>nerdminer</code>):</p>
+      <pre>pio run -e esp32-c3-super-mini-ota -t upload --upload-port KART-IP</pre>
+      <p class="meta">ESP32 / ESP32‑C3 OTA partitionları: <code>ota_0</code> @ 0x10000 ve <code>ota_1</code> @ 0x1F0000 (1.9 MB + 1.9 MB).
+        ESP8266 kendi eboot düzenini kullanır. Android uygulamasında: <strong>Firmware</strong> sekmesi →
+        “OTA ile Firmware Yükle (WiFi)”.</p>
+    </section>
+
     <section id="downloads" class="card">
       <h2>Downloads</h2>
       <div class="download-grid">
@@ -219,6 +238,9 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
         <dd>Yes – with Chrome or Edge over HTTPS. See the “Windows'ta USB firmware yükleme” section above.</dd>
         <dt>Can I mine in the browser?</dt>
         <dd>Yes – open the <a href="mine.html">Web Madenciliği</a> page. Browsers cannot open raw TCP sockets, so a small local WebSocket → Stratum bridge script is required (included in the repo: <code>tools/stratum_bridge.py</code>).</dd>
+        <dt>Can I update the firmware over WiFi (OTA)?</dt>
+        <dd>Yes – after the card joins WiFi, open <code>http://&lt;card-ip&gt;/</code> → “Firmware Güncelle (OTA)” and upload the new <code>.bin</code>,
+          or use the Android app → Firmware tab → “OTA ile Firmware Yükle (WiFi)”. See the <a href="#ota">OTA section</a>.</dd>
       </dl>
     </section>
   </main>

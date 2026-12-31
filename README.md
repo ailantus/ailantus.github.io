@@ -31,10 +31,14 @@ Android uygulaması "WiFi" sekmesindeki **Tara** düğmesi yerel /24 ağını ta
 
 ## OTA (WiFi ile güncelleme)
 
+- **Ham binary OTA (TCP 3233 – uygulamanın kullandığı yol):** istemci `OTABIN <bayt>\n` + firmware verisini gönderir;
+  cihaz `OK OTA tamamlandi` yanıtı verir ve yeniden başlar. ESP32/C3 WebServer'ın 5 sn okuma zaman aşımı sorununu aşar.
 - HTTP OTA: `curl -F "update=@firmware.bin" http://<kart-ip>/update` veya tarayıcıda `http://<kart-ip>/update`
 - ArduinoOTA: host `NerdMiner-C3`, port `3232`, şifre `nerdminer`  
   `pio run -e esp32-c3-super-mini-ota -t upload --upload-port <kart-ip>`
-- Android uygulaması: **Firmware** sekmesi → “OTA ile Firmware Yükle (WiFi)”
+- Android uygulaması: **Firmware** sekmesi → “OTA ile Firmware Yükle (WiFi)”  
+  Kaynak: Otomatik (kartın çipine göre gömülü imaj) / ESP32 / ESP32-C3 / ESP8266 / GitHub / Dosya.
+  Kartın çipi ve yüklü yazılım sürümü (`v1.0.0`) uygulamada gösterilir.
 - ESP32/ESP32-C3 partition tablosu: `ota_0` @ 0x10000, `ota_1` @ 0x1F0000 (1.9 MB + 1.9 MB); ESP8266 kendi eboot düzenini kullanır
 
 ## Web madenciliği nasıl çalışır?

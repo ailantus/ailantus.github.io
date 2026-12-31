@@ -148,9 +148,12 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
       <pre>curl -F "update=@firmware.bin" http://KART-IP/update</pre>
       <p>PlatformIO / ArduinoOTA (host <code>NerdMiner-C3</code>, port <code>3232</code>, şifre <code>nerdminer</code>):</p>
       <pre>pio run -e esp32-c3-super-mini-ota -t upload --upload-port KART-IP</pre>
+      <p>Ham binary OTA (TCP 3233 – uygulamanın kullandığı güvenilir yol): istemci <code>OTABIN &lt;bayt&gt;\n</code> + firmware
+        verisini gönderir; cihaz <code>OK OTA tamamlandi</code> yanıtı verir ve yeniden başlar.</p>
       <p class="meta">ESP32 / ESP32‑C3 OTA partitionları: <code>ota_0</code> @ 0x10000 ve <code>ota_1</code> @ 0x1F0000 (1.9 MB + 1.9 MB).
         ESP8266 kendi eboot düzenini kullanır. Android uygulamasında: <strong>Firmware</strong> sekmesi →
-        “OTA ile Firmware Yükle (WiFi)”.</p>
+        “OTA ile Firmware Yükle (WiFi)”; kaynak olarak Otomatik (kartın çipine göre), ESP32, ESP32‑C3, ESP8266, GitHub
+        veya telefondan Dosya seçilebilir. Kartın çipi ve yüklü yazılım sürümü (v1.0.0) uygulamada gösterilir.</p>
     </section>
 
     <section id="downloads" class="card">
@@ -162,7 +165,7 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
           <a href="firmware/esp32c3/nerdminer-c3-firmware-v1.0.0.bin" download class="btn btn--download">
             ⬇️ Download nerdminer‑c3‑firmware‑v1.0.0.bin
           </a>
-          <p class="meta">Size: 1 MB • Offset: 0x10000 • BLE + HTTP takip</p>
+          <p class="meta">Size: 1 MB • Offset: 0x10000 • BLE + HTTP + OTA</p>
           <p class="meta">
             <a href="firmware/esp32c3/nerdminer-c3-firmware-v1.0.0.bin" download>firmware bin</a> ·
             <a href="firmware/esp32c3/bootloader.bin" download>bootloader</a> ·
@@ -177,7 +180,7 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
           <a href="firmware/esp32/nerdminer-esp32-firmware-v1.0.0.bin" download class="btn btn--download">
             ⬇️ Download nerdminer‑esp32‑firmware‑v1.0.0.bin
           </a>
-          <p class="meta">Size: 1.1 MB • Offset: 0x10000 • BLE + HTTP</p>
+          <p class="meta">Size: 1.1 MB • Offset: 0x10000 • BLE + HTTP + OTA</p>
         </div>
 
         <div class="download-card">
@@ -186,7 +189,7 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
           <a href="firmware/esp8266/nerdminer-esp8266-firmware-v1.0.0.bin" download class="btn btn--download">
             ⬇️ Download nerdminer‑esp8266‑firmware‑v1.0.0.bin
           </a>
-          <p class="meta">Size: 345 KB • Offset: 0x0 • WiFi ile takip</p>
+          <p class="meta">Size: 392 KB • Offset: 0x0 • HTTP + OTA</p>
         </div>
 
         <div class="download-card">

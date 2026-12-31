@@ -1,6 +1,6 @@
 # ailantus.github.io – NerdMiner-C3 Firmware & Web Miner
 
-> Güncel sürüm: **v1.3.0** (firmware `FW_VERSION 1.3.0`, Android uygulaması `v1.3`)
+> Güncel sürüm: **v1.4.0** (firmware `FW_VERSION 1.4.0`, Android uygulaması `v1.4`)
 
 Bu depo <https://ailantus.github.io/> adresindeki GitHub Pages sitesidir.
 
@@ -14,8 +14,8 @@ Bu depo <https://ailantus.github.io/> adresindeki GitHub Pages sitesidir.
 | `upload.html` | Yerel dosya seçip indirme bağlantısı oluşturma |
 | `manifest.json` | ESP Web Tools firmware manifesti (ESP32-C3) |
 | `firmware/esp32c3/` | `bootloader.bin` (0x0), `partitions.bin` (0x8000), `otadata.bin` (0xe000), `app.bin` (0x10000) |
-| `firmware/esp32/` | `app.bin` / `nerdminer-esp32-firmware-v1.3.0.bin` (0x10000) – klasik ESP32, BLE + HTTP |
-| `firmware/esp8266/` | `app.bin` / `nerdminer-esp8266-firmware-v1.3.0.bin` (0x0) – HTTP `/stats`, `/cmd`, `/` takibi |
+| `firmware/esp32/` | `app.bin` / `nerdminer-esp32-firmware-v1.4.0.bin` (0x10000) – klasik ESP32, BLE + HTTP |
+| `firmware/esp8266/` | `app.bin` / `nerdminer-esp8266-firmware-v1.4.0.bin` (0x0) – HTTP `/stats`, `/cmd`, `/` takibi |
 | `downloads/` | Android APK, firmware bin dosyaları, Windows ZIP paketleri |
 | `tools/stratum_bridge.py` | WebSocket → Stratum TCP köprüsü (Python 3 stdlib) |
 | `tools/telegram_watch.py` | Kartları Telegram üzerinden takip eden bot betiği (Python 3 stdlib) |
@@ -41,7 +41,7 @@ Android uygulaması "WiFi" sekmesindeki **Tara** düğmesi yerel /24 ağını ta
   `pio run -e esp32-c3-super-mini-ota -t upload --upload-port <kart-ip>`
 - Android uygulaması: **Firmware** sekmesi → “OTA ile Firmware Yükle (WiFi)”  
   Kaynak: Otomatik (kartın çipine göre gömülü imaj) / ESP32 / ESP32-C3 / ESP8266 / GitHub / Dosya.
-  Kartın çipi ve yüklü yazılım sürümü (`v1.3.0`) uygulamada gösterilir.
+  Kartın çipi ve yüklü yazılım sürümü (`v1.4.0`) uygulamada gösterilir.
 - ESP32/ESP32-C3 partition tablosu: `ota_0` @ 0x10000, `ota_1` @ 0x1F0000 (1.9 MB + 1.9 MB); ESP8266 kendi eboot düzenini kullanır
 
 ## Web madenciliği nasıl çalışır?

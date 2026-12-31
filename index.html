@@ -86,8 +86,8 @@
       <h3>Yöntem 1 – Hazır ZIP paketi (önerilen, Windows 7 uyumlu)</h3>
       <p>Tüm firmware dosyaları + otomatik kurulum scripti:</p>
       <p>
-        <a href="downloads/nerdminer-c3-flash-files-v1.3.0.zip" download class="btn btn--download">
-          ⬇️ nerdminer‑c3‑flash‑files‑v1.3.0.zip
+        <a href="downloads/nerdminer-c3-flash-files-v1.4.0.zip" download class="btn btn--download">
+          ⬇️ nerdminer‑c3‑flash‑files‑v1.4.0.zip
         </a>
       </p>
       <ol class="steps">
@@ -153,13 +153,26 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
       <p class="meta">ESP32 / ESP32‑C3 OTA partitionları: <code>ota_0</code> @ 0x10000 ve <code>ota_1</code> @ 0x1F0000 (1.9 MB + 1.9 MB).
         ESP8266 kendi eboot düzenini kullanır. Android uygulamasında: <strong>Firmware</strong> sekmesi →
         “OTA ile Firmware Yükle (WiFi)”; kaynak olarak Otomatik (kartın çipine göre), ESP32, ESP32‑C3, ESP8266, GitHub
-        veya telefondan Dosya seçilebilir. Kartın çipi ve yüklü yazılım sürümü (v1.3.0) uygulamada gösterilir.</p>
+        veya telefondan Dosya seçilebilir. Kartın çipi ve yüklü yazılım sürümü (v1.4.0) uygulamada gösterilir.</p>
     </section>
 
     <section class="card" id="telegram">
       <h2>Telegram ile takip</h2>
-      <p>Kartları Telegram üzerinden takip etmek için <code>tools/telegram_watch.py</code> betiğini bir bilgisayarda çalıştırın.
-        Betik yerel ağı tarar, kartların HTTP <code>/stats</code> verilerini düzenli olarak Telegram'a raporlar.</p>
+      <p><strong>Kart üzerinde (v1.4.0+, açık kalan cihaz gerekmez):</strong> Kart kendi WiFi bağlantısıyla
+        <code>api.telegram.org</code> adresine HTTPS ile mesaj gönderir. Komutlar (seri konsol / BLE / HTTP
+        <code>/cmd?c=...</code>):</p>
+      <pre>
+tg &lt;token&gt;|&lt;chat_id&gt;|<dakika&gt;   → Telegram bildirimini aç (varsayılan 30 dk özet)
+tg test                        → hemen test mesajı gönder
+tg off                         → bildirimi kapat
+      </pre>
+      <p>Gönderilenler: <code>🟢 çevrimiçi</code>, <code>🔴 havuz bağlantısı koptu</code> / <code>🟢 geri geldi</code>,
+        <code>🎉 BLOK BULUNDU!</code> ve periyodik <code>📊</code> özet (IP, WiFi/RSSI, havuz/zorluk, hız, pay kabul/gönderilen,
+        en iyi zorluk, sıcaklık, süre). Android uygulamasında <strong>Havuz → Telegram Bildirimi</strong> kartından
+        token/chat ID/aralık girilip bağlı karta gönderilebilir.</p>
+      <p><strong>Alternatif (bilgisayardan ayrıntılı takip):</strong> <code>tools/telegram_watch.py</code> betiği
+        yerel ağı tarar, kartların HTTP <code>/stats</code> verilerini düzenli olarak Telegram'a raporlar ve
+        <code>/durum</code>, <code>/kartlar</code>, <code>/tara</code> komutlarına yanıt verir.</p>
       <p><a href="tools/telegram_watch.py" download>⬇️ tools/telegram_watch.py</a></p>
       <pre>
 python3 tools/telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
@@ -185,12 +198,12 @@ py tools\telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
         <div class="download-card">
           <h3>Firmware (ESP32‑C3)</h3>
           <p>One‑click flash file for ESP32‑C3 Super Mini. Includes bootloader, partitions and app.</p>
-          <a href="firmware/esp32c3/nerdminer-c3-firmware-v1.3.0.bin" download class="btn btn--download">
-            ⬇️ Download nerdminer‑c3‑firmware‑v1.3.0.bin
+          <a href="firmware/esp32c3/nerdminer-c3-firmware-v1.4.0.bin" download class="btn btn--download">
+            ⬇️ Download nerdminer‑c3‑firmware‑v1.4.0.bin
           </a>
           <p class="meta">Size: 1 MB • Offset: 0x10000 • BLE + HTTP + OTA</p>
           <p class="meta">
-            <a href="firmware/esp32c3/nerdminer-c3-firmware-v1.3.0.bin" download>firmware bin</a> ·
+            <a href="firmware/esp32c3/nerdminer-c3-firmware-v1.4.0.bin" download>firmware bin</a> ·
             <a href="firmware/esp32c3/bootloader.bin" download>bootloader</a> ·
             <a href="firmware/esp32c3/partitions.bin" download>partitions</a> ·
             <a href="firmware/esp32c3/otadata.bin" download>otadata</a>
@@ -200,8 +213,8 @@ py tools\telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
         <div class="download-card">
           <h3>Firmware (ESP32 klasik)</h3>
           <p>CP210x/CH340 çipli ESP32 kartları için: BLE + HTTP takip. 0x10000 adresine yazılır.</p>
-          <a href="firmware/esp32/nerdminer-esp32-firmware-v1.3.0.bin" download class="btn btn--download">
-            ⬇️ Download nerdminer‑esp32‑firmware‑v1.3.0.bin
+          <a href="firmware/esp32/nerdminer-esp32-firmware-v1.4.0.bin" download class="btn btn--download">
+            ⬇️ Download nerdminer‑esp32‑firmware‑v1.4.0.bin
           </a>
           <p class="meta">Size: 1.1 MB • Offset: 0x10000 • BLE + HTTP + OTA</p>
         </div>
@@ -209,8 +222,8 @@ py tools\telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
         <div class="download-card">
           <h3>Firmware (ESP8266 / NodeMCU)</h3>
           <p>BLE'siz kartlar için: HTTP takip (<code>/stats</code>, <code>/cmd</code>). 0x0 adresine yazılır.</p>
-          <a href="firmware/esp8266/nerdminer-esp8266-firmware-v1.3.0.bin" download class="btn btn--download">
-            ⬇️ Download nerdminer‑esp8266‑firmware‑v1.3.0.bin
+          <a href="firmware/esp8266/nerdminer-esp8266-firmware-v1.4.0.bin" download class="btn btn--download">
+            ⬇️ Download nerdminer‑esp8266‑firmware‑v1.4.0.bin
           </a>
           <p class="meta">Size: 392 KB • Offset: 0x0 • HTTP + OTA</p>
         </div>
@@ -218,8 +231,8 @@ py tools\telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
         <div class="download-card">
           <h3>Android companion app</h3>
           <p>APK for Android phones – pair with your miner over BLE or USB‑debug.</p>
-          <a href="downloads/nerdminer-app-v1.3.apk" download class="btn btn--download">
-            ⬇️ Download nerdminer‑app‑v1.3.apk
+          <a href="downloads/nerdminer-app-v1.4.apk" download class="btn btn--download">
+            ⬇️ Download nerdminer‑app‑v1.4.apk
           </a>
           <p class="meta">Size: ~9.6 MB • Android 7+</p>
         </div>
@@ -233,7 +246,7 @@ py tools\telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
             <li><a href="firmware/esp32c3/otadata.bin" download>otadata.bin (0xe000)</a></li>
             <li><a href="firmware/esp32c3/app.bin" download>app.bin (0x10000)</a></li>
           </ul>
-          <p><a href="downloads/nerdminer-c3-flash-files-v1.3.0.zip" download class="btn btn--download">
+          <p><a href="downloads/nerdminer-c3-flash-files-v1.4.0.zip" download class="btn btn--download">
             ⬇️ Tüm dosyalar + flash_windows.bat (ZIP)
           </a></p>
         </div>
@@ -249,7 +262,7 @@ py tools\telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
         <li>Open this page in Chrome or Edge (Web Serial API support).</li>
         <li>Click <strong>Flash via USB</strong> above → <strong>Connect</strong> → choose your COM/tty port.</li>
         <li>Press <strong>Install</strong> and wait for “Leaving… Hard resetting via RTS pin…”.</li>
-        <li>Open a serial monitor at 115200 baud to verify the banner: <code>NerdMiner‑C3 BTC Lottery v1.3.0</code>.</li>
+        <li>Open a serial monitor at 115200 baud to verify the banner: <code>NerdMiner‑C3 BTC Lottery v1.4.0</code>.</li>
       </ol>
     </section>
 
@@ -273,7 +286,7 @@ py tools\telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
 
   <footer class="footer">
     <div class="container">
-      <p>&copy; 2026 NerdMiner‑C3 – <a href="https://github.com/ailantus/nerdminer-c3" target="_blank" rel="noopener">GitHub repo</a> · <a href="https://github.com/ailantus/nerdminer-c3/releases/tag/v1.3.0" target="_blank" rel="noopener">Release v1.3.0</a></p>
+      <p>&copy; 2026 NerdMiner‑C3 – <a href="https://github.com/ailantus/nerdminer-c3" target="_blank" rel="noopener">GitHub repo</a> · <a href="https://github.com/ailantus/nerdminer-c3/releases/tag/v1.4.0" target="_blank" rel="noopener">Release v1.4.0</a></p>
     </div>
   </footer>
 

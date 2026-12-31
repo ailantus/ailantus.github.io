@@ -156,6 +156,29 @@ py -m esptool --chip esp32c3 --port COM3 --baud 460800 write_flash --flash_mode 
         veya telefondan Dosya seçilebilir. Kartın çipi ve yüklü yazılım sürümü (v1.3.0) uygulamada gösterilir.</p>
     </section>
 
+    <section class="card" id="telegram">
+      <h2>Telegram ile takip</h2>
+      <p>Kartları Telegram üzerinden takip etmek için <code>tools/telegram_watch.py</code> betiğini bir bilgisayarda çalıştırın.
+        Betik yerel ağı tarar, kartların HTTP <code>/stats</code> verilerini düzenli olarak Telegram'a raporlar.</p>
+      <p><a href="tools/telegram_watch.py" download>⬇️ tools/telegram_watch.py</a></p>
+      <pre>
+python3 tools/telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
+      </pre>
+      <p>Windows:</p>
+      <pre>
+py tools\telegram_watch.py --token BOT_TOKEN --chat-id CHAT_ID
+      </pre>
+      <ul class="steps">
+        <li>Özet mesaj: her 5 dakikada tüm kartlar (IP, model, firmware sürümü, havuz durumu, hız, pay kabul/gönderilen, sıcaklık, RSSI, çalışma süresi)</li>
+        <li>Anlık uyarı: kart çevrimdışı / geri geldi / yeni kart bulundu / firmware güncellendi</li>
+        <li>Telegram komutları: <code>/durum</code>, <code>/kartlar</code>, <code>/tara</code>, <code>/yardim</code></li>
+        <li>Bot token ve chat ID koda gömülü değildir; komut satırından veya <code>TELEGRAM_BOT_TOKEN</code> /
+          <code>TELEGRAM_CHAT_ID</code> ortam değişkenlerinden verilir.</li>
+      </ul>
+      <p class="meta">Ek seçenekler: <code>--interval 300</code> (özet aralığı), <code>--scan-every 300</code> (ağ tarama aralığı),
+        <code>--poll 15</code> (kart sorgulama aralığı), <code>--subnet 192.168.1</code>, <code>--once</code> (bir kez gönder ve çık).</p>
+    </section>
+
     <section id="downloads" class="card">
       <h2>Downloads</h2>
       <div class="download-grid">

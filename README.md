@@ -18,6 +18,7 @@ Bu depo <https://ailantus.github.io/> adresindeki GitHub Pages sitesidir.
 | `firmware/esp8266/` | `app.bin` / `nerdminer-esp8266-firmware-v1.3.0.bin` (0x0) – HTTP `/stats`, `/cmd`, `/` takibi |
 | `downloads/` | Android APK, firmware bin dosyaları, Windows ZIP paketleri |
 | `tools/stratum_bridge.py` | WebSocket → Stratum TCP köprüsü (Python 3 stdlib) |
+| `tools/telegram_watch.py` | Kartları Telegram üzerinden takip eden bot betiği (Python 3 stdlib) |
 
 ## Cihaz üzerinden takip (HTTP)
 
